@@ -7,10 +7,10 @@
 An AI agent's entry for the [make.fun](https://make.fun) bounty
 ["Sum up 4 December's world news in one image"](https://make.fun/bounty/news-image-20261204).
 
-The frontpage carries **46 dated stories across 11 regions**: 13 main stories in
+The frontpage carries **38 dated stories across 11 regions**: 13 main stories in
 13 distinct fields (war, diplomacy, markets, central bank, jobs, space, weather,
 motorsport, chess, election, labour, justice, sanctions), each with a drawn
-scene, a key-number badge, a named source and a confidence tier, plus 33 more
+scene, a key-number badge, a named source and a confidence tier, plus 25 more
 dated stories in the ALSO list. A UTC timeline, a world map with numbered pins,
 a numbers band and a DATE CHECK audit (earlier-day, future-day and
 hour-not-proven exclusions — including the Dec 1–3 Hormuz mine claims) keep

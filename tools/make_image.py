@@ -73,10 +73,17 @@ def badge(x, y, label, color, font_size=9):
     text(x + 5, y + 3, label, f, (255, 255, 255))
     return w
 
+def fit_font(txt, max_w, start):
+    size = start
+    while size > 5 and tw(txt, F(SANS_B, size)) > max_w:
+        size -= 0.5
+    return F(SANS_B, size)
+
+
 def big_badge(cx, cy, r, big, small, color):
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=color)
-    f1 = F(SANS_B, 15 if len(big) <= 3 else 12.5 if len(big) == 4 else 11)
-    f2 = F(SANS_B, 6.5 if len(small) > 6 else 7.5)
+    f1 = fit_font(big, 2 * r - 5, 15)
+    f2 = fit_font(small, 2 * r - 4, 7.5)
     text(cx, cy - 11, big, f1, (255, 255, 255), "ma")
     text(cx, cy + 5, small, f2, (255, 255, 255), "ma")
 
@@ -95,10 +102,10 @@ MAIN = [
      "Asia whipsaws as AI doubts resurface",
      "Early gains reversed: Nikkei -0.6% off a one-month top, Kospi -0.8% after +2.7%; caution before US jobs.",
      "Reuters, WSJ", "chart"),
-    ("MUMBAI", "CENTRAL BANK", "DUE", "5.75%", "EXP.",
-     "RBI rate decision due 04:30 UTC",
-     "Repo 5.50%; 56 of 61 polled expect +25bp. Oct inflation 6.09%.",
-     "RBI; Reuters poll", "bank"),
+    ("MUMBAI", "CENTRAL BANK", "OFFICIAL", "6.00%", "+50BP",
+     "RBI hikes repo rate 50bp to 6.00%",
+     "Surprise front-load: consensus was +25bp. Stance stays calibrated tightening.",
+     "RBI via Forbes India", "bank"),
     ("WASHINGTON", "JOBS", "DUE", "+86K", "EXP.",
      "US November jobs report due 13:30 UTC",
      "Consensus +86k to +92k; jobless 4.1%. Last print before Fed Dec 9.",
@@ -148,7 +155,7 @@ ALSO = [
     "Flipkart handover: Kalyan's last day (Press)",
     "Hang Seng TECH 30 to 50 at Fri close (HSI Co)",
     "ASX +0.8%, 7th gain, near record (AAP)",
-    "Sensex flat open awaiting RBI (Bus. Line)",
+    "Sensex flat open before RBI call (Bus. Line)",
     "Bank Indonesia defends rupiah (Reuters)",
     "PBOC sets yuan fix at 6.7050 (FXStreet)",
     "China cyber stocks surge Fri (Reuters)",
@@ -184,7 +191,7 @@ TIMELINE = [
 NUMBERS = [
     ("13", "KYIV DEAD MOURNED"),
     ("$51,835", "BITCOIN, -3.5%"),
-    ("5.75%", "RBI CONSENSUS"),
+    ("6.00%", "RBI REPO +50BP"),
     ("+86k", "US JOBS CONSENSUS"),
     ("100mm", "PHILIPPINES RAIN"),
     ("5-3", "CHESS SCORE"),
@@ -207,7 +214,7 @@ DATE_FUTURE = ("Gambia votes Sat · F1 qualifying Sat, race Sun · WBBL final Sa
 DATE_HOUR = ("Day certain, hour not pinned: Woolworths ruling · Premier AGM · "
              "UK-EU legal texts · Oyo arrest reports")
 
-WHY = ("Rate calls in Mumbai and Washington's jobs print set the week's risk tone, "
+WHY = ("Mumbai's surprise 50bp hike and Washington's jobs print set the week's risk tone, "
        "while Kyiv's mourning and Paris's shadow-fleet talks show the war's two fronts: grief at home, pressure at sea.")
 
 # ---------------------------------------------------------------- scenes
@@ -386,7 +393,7 @@ def masthead():
     text(MX + CW, 18, "45 STORIES - 11 REGIONS - 13 FIELDS", F(SANS_B, 11), NAVY, "ra")
     text(W // 2, 34, "FRIDAY 4 DECEMBER 2026", F(SERIF_B, 39), INK, "ma")
     text(W // 2, 80, "KYIV MOURNS  -  KIM HOME AT DAWN  -  ASIA WHIPSAWS", F(SANS_B, 15), RED, "ma")
-    text(W // 2, 100, "RBI decision day, US jobs due, two Falcon 9s, F1 finale opens, Gambia votes tomorrow",
+    text(W // 2, 100, "RBI hikes 50bp to 6%, US jobs due, two Falcon 9s, F1 finale opens, Gambia votes tomorrow",
          F(SANS, 11), GREY, "ma")
     d.line([MX, 118, MX + CW, 118], fill=INK, width=1)
 
@@ -418,9 +425,11 @@ def card(x, y, w, h, item, num, large):
     hh = 17 if large else 15
     d.rounded_rectangle([x, y, x + w, y + hh], 5, fill=NAVY)
     d.rectangle([x, y + hh - 5, x + w, y + hh], fill=NAVY)
-    text(x + 6, y + 3, f"{num} {place} - {field}", F(SANS_B, 9 if large else 7), (255, 255, 255))
     tc = TIER_COLORS[tier]
     tf = F(SANS_B, 7.5)
+    head = f"{num} {place} - {field}"
+    hf = fit_font(head, w - tw(tier, tf) - 24, 9 if large else 7.5)
+    text(x + 6, y + 3, head, hf, (255, 255, 255))
     twd = tw(tier, tf) + 8
     d.rounded_rectangle([x + w - twd - 4, y + 3, x + w - 4, y + hh - 3], 3, fill=tc)
     text(x + w - twd, y + 4, tier, tf, (255, 255, 255))
@@ -498,7 +507,7 @@ def world_map(x, y, w, h):
     for poly in LAND:
         d.polygon([proj(lon, lat) for lon, lat in poly], fill=(170, 195, 150), outline=(120, 150, 105))
     f = F(SANS_B, 8)
-    nudges = {3: (-5, -3), 8: (-3, 7), 10: (5, 5), 11: (5, -7), 12: (-7, -3)}
+    nudges = {3: (-8, -4), 8: (-3, 7), 10: (9, 8), 11: (5, -7), 12: (-7, -3)}
     for i, (lon, lat) in enumerate(PINS):
         px, py = proj(lon, lat)
         dx, dy = nudges.get(i, (0, 0))

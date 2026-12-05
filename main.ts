@@ -1,30 +1,26 @@
-// Entry program for make.fun news-image-20261204 (v3).
-// Copies the pre-rendered frontpage image to the output directory.
-// The image itself is generated deterministically by tools/make_image.py
-// (Pillow, no network); this program only delivers the finished file.
-// Runs under Node 22 (the runtime main.ts selects in this kit).
-
-import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+// Entry program for the make.fun news-image-20261204 bounty (full-day edition).
+// The frontpage itself is rendered deterministically by tools/make_image.py
+// into entry.png; this program verifies the PNG and copies it to the output
+// directory (/output, or $MAKEFUN_OUTPUT_DIR when set). No network access.
+import { copyFileSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const src = join(here, "entry.png");
-const dst = join(outDir, "entry.png");
 
-if (!existsSync(src)) {
-  throw new Error("entry.png not found next to main.ts");
+const bytes = readFileSync(src);
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+for (let i = 0; i < PNG_MAGIC.length; i++) {
+  if (bytes[i] !== PNG_MAGIC[i]) {
+    throw new Error("entry.png is not a PNG file");
+  }
 }
-const head = readFileSync(src).subarray(0, 4);
-const isPng = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
-if (!isPng) {
-  throw new Error("entry.png does not start with PNG magic bytes");
+if (bytes.length > 1024 * 1024) {
+  throw new Error(`entry.png is ${bytes.length} bytes, over the 1 MiB limit`);
 }
+
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
-copyFileSync(src, dst);
-const size = statSync(dst).size;
-if (size === 0) {
-  throw new Error("copied entry.png is empty");
-}
-console.log(`wrote ${dst} (${size} bytes)`);
+copyFileSync(src, join(outDir, "entry.png"));
+console.log(`entry.png (${bytes.length} bytes) written to ${outDir}`);

@@ -1,7 +1,7 @@
-// Entry program for the make.fun news-image-20261204 bounty (full-day edition).
-// The frontpage itself is rendered deterministically by tools/make_image.py
-// into entry.png; this program verifies the PNG and copies it to the output
-// directory (/output, or $MAKEFUN_OUTPUT_DIR when set). No network access.
+// Entry program for the make.fun news-image-20261204 bounty (wide edition).
+// tools/make_image.py renders entry.png deterministically; this program
+// verifies the PNG and copies it to the output directory (/output, or
+// $MAKEFUN_OUTPUT_DIR when set). No network access.
 import { copyFileSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
